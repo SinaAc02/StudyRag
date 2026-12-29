@@ -11,26 +11,55 @@ Version 0.1.0 is an early release for Windows and Python 3.12.
 
 ## Setup
 
-You need 64-bit Python 3.12, a compatible NVIDIA GPU runtime and a running
-[Ollama](https://ollama.com/) installation. OCR uses PaddlePaddle GPU, which loads
-when the library needs document recognition.
+For the full app, use Windows x64, [Python 3.12 x64](https://www.python.org/downloads/windows/),
+[Git](https://git-scm.com/download/win), [Ollama](https://docs.ollama.com/windows),
+and an NVIDIA GPU and driver compatible with
+[PaddlePaddle's Windows CUDA 12.6 build](https://www.paddlepaddle.org.cn/documentation/docs/en/install/pip/windows-pip_en.html).
+The OCR pipeline was designed for a 12 GB GPU. OCR runs only on pages that need
+recognition. The Python install includes CUDA runtime wheels. Budget about 20 GB
+for dependencies, download caches and models, including roughly 7 GB for
+[Qwen](https://ollama.com/library/qwen3.5:9b).
 
-From the project directory, on the Windows CUDA 12.6 setup:
+Clone into a writable folder and install the app in its own virtual environment:
 
 ```powershell
+git clone https://github.com/SinaAc02/StudyRag.git
+cd StudyRag
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install paddlepaddle-gpu==3.2.1 -i https://www.paddlepaddle.org.cn/packages/stable/cu126/
-.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-New-Item -ItemType Directory -Force material
-ollama pull qwen3.5:9b
-.\.venv\Scripts\python.exe -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('intfloat/multilingual-e5-small')"
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-windows.txt -e .
+.\.venv\Scripts\python.exe -m pip check
 ```
 
-The last two commands download the language and embedding models. OCR models
-are downloaded to `models/paddlex/` on first use, unless
-`PADDLE_PDX_CACHE_HOME` points elsewhere. A compatible NVIDIA driver and the
-runtime libraries required by PaddlePaddle must already be installed. Fresh-install
-validation of the full AI/GPU stack is still pending.
+If you downloaded a source archive, extract it and start at `py -3.12 -m venv .venv`
+inside the extracted `StudyRag` folder.
+
+If `py -3.12` cannot find your installation, run `python --version`. If it shows
+Python 3.12, use `python -m venv .venv`. When upgrading from an existing setup,
+rename the old `.venv` before creating the new one. Keep your `data`, `material`
+and `models` folders to retain the library, chats, PDFs and OCR cache.
+If a native dependency reports missing Visual C++ DLLs, install the x64
+[Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist).
+
+Start Ollama, then download the models and check the installation:
+
+```powershell
+ollama pull qwen3.5:9b
+.\.venv\Scripts\python.exe -c "from sentence_transformers import SentenceTransformer; from studyrag.settings import DEFAULT_EMBEDDING_MODEL; SentenceTransformer(DEFAULT_EMBEDDING_MODEL, device='cpu')"
+.\StudyRag.cmd --check
+.\.venv\Scripts\python.exe -m studyrag check-setup
+```
+
+`check-setup` tests SQLite FTS5, encodes a query using the cached embedding model,
+runs a small Paddle calculation on the GPU, and checks whether the local Ollama
+server lists the chat model. First use of OCR downloads its own weights to
+`models/paddlex/` or the location set by `PADDLE_PDX_CACHE_HOME`. To verify the
+full workflow on the new PC, index a small PDF and send a question. Use a scanned
+page as well if your library needs OCR.
+
+The Windows Paddle wheel can report that it was compiled with cuDNN 9.9 while
+its own dependency supplies 9.5. GPU OCR completed on the reference RTX 4070 Ti
+despite this warning. [PaddlePaddle issue #79388](https://github.com/PaddlePaddle/Paddle/issues/79388)
+tracks the warning for the Windows wheels.
 
 ## Using the app
 
@@ -64,7 +93,7 @@ $env:PYTHONPATH = "src"
 ```
 
 Launcher errors and worker diagnostics go to `data/desktop.log`.
-`StudyRag.cmd --check` runs a startup dependency check for Python and Qt.
+`StudyRag.cmd --check` checks the desktop imports.
 
 ## Extraction and retrieval
 

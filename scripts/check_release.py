@@ -17,6 +17,7 @@ ROOT_FILES = {
     "StudyRag.cmd",
     "THIRD_PARTY_NOTICES.md",
     "requirements-test.txt",
+    "requirements-windows.txt",
     "MANIFEST.in",
     "LICENSE",
     "LICENSE.md",

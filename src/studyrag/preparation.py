@@ -369,7 +369,6 @@ class PreparationCoordinator:
             {
                 "PYTHONPATH": str(PACKAGE_IMPORT_ROOT),
                 "PYTHONIOENCODING": "utf-8",
-                "HF_HUB_OFFLINE": "1",
                 "PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK": "True",
             }
         )
