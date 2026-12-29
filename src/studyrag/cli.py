@@ -43,6 +43,7 @@ def _scan(folder: Path) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="studyrag")
     subparsers = parser.add_subparsers(dest="command", required=True)
+    subparsers.add_parser("check-setup", help="Check local models and runtimes for this installation")
     scan = subparsers.add_parser("scan", help="Inspect a learning-material folder")
     scan.add_argument("folder", type=Path)
     ingest = subparsers.add_parser("ingest", help="Extract, assess, chunk, and store documents")
@@ -89,6 +90,10 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     arguments = build_parser().parse_args(None if len(sys.argv) > 1 else ["desktop"])
+    if arguments.command == "check-setup":
+        from studyrag.setup_check import check_setup
+
+        return check_setup()
     if arguments.command == "scan":
         return _scan(arguments.folder)
     if arguments.command == "ingest":

@@ -1,0 +1,8 @@
+# Windows x64, Python 3.12, Paddle CUDA 12.6. Install alongside the local project.
+# StudyRag uses PaddleX's internal PP-StructureV3 pipeline layout.
+paddleocr==3.7.0
+paddlex==3.7.2
+sentence-transformers==5.7.0
+transformers==4.57.6
+torch==2.11.0
+paddlepaddle-gpu @ https://paddle-whl.cdn.bcebos.com/stable/cu126/paddlepaddle-gpu/paddlepaddle_gpu-3.2.1-cp312-cp312-win_amd64.whl#sha256=b8d2b486df9ba64d59f00dd663c0b3d422309a8b2651fa57a20a703140215568
